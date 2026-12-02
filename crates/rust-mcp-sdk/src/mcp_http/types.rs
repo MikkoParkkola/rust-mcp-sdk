@@ -52,9 +52,7 @@ impl GenericBodyExt for GenericBody {
             Ok(vec) => Bytes::from(vec),
             Err(_) => Bytes::from_static(b"{\"error\":\"internal_error\"}"),
         };
-        Full::new(bytes)
-            .map_err(|never| match never {})
-            .boxed()
+        Full::new(bytes).map_err(|never| match never {}).boxed()
     }
 
     fn empty() -> Self {
