@@ -508,7 +508,7 @@ async fn single_shot_stream(
         Some(response_result) => match response_result {
             Ok(response_str) => {
                 let body = Full::new(Bytes::from(response_str))
-                    .map_err(|err| McpHttpError::HttpError(err.to_string()))
+                    .map_err(|never| match never {})
                     .boxed();
 
                 http::Response::builder()
@@ -520,7 +520,7 @@ async fn single_shot_stream(
             }
             Err(err) => {
                 let body = Full::new(Bytes::from(err.to_string()))
-                    .map_err(|err| McpHttpError::HttpError(err.to_string()))
+                    .map_err(|never| match never {})
                     .boxed();
                 http::Response::builder()
                     .status(StatusCode::INTERNAL_SERVER_ERROR)
@@ -533,7 +533,7 @@ async fn single_shot_stream(
             let body = Full::new(Bytes::from(
                 "End of the transport stream reached.".to_string(),
             ))
-            .map_err(|err| McpHttpError::HttpError(err.to_string()))
+            .map_err(|never| match never {})
             .boxed();
             http::Response::builder()
                 .status(StatusCode::UNPROCESSABLE_ENTITY)
@@ -592,7 +592,7 @@ pub(crate) async fn process_incoming_message(
                 match runtime.consume_payload_string(payload).await {
                     Ok(()) => {
                         let body = Full::new(Bytes::new())
-                            .map_err(|err| McpHttpError::HttpError(err.to_string()))
+                            .map_err(|never| match never {})
                             .boxed();
                         http::Response::builder()
                             .status(200)
@@ -641,7 +641,7 @@ pub(crate) async fn delete_session(
             tracing::info!("client disconnected : {}", &session_id);
 
             let body = Full::new(Bytes::from("ok"))
-                .map_err(|err| McpHttpError::HttpError(err.to_string()))
+                .map_err(|never| match never {})
                 .boxed();
             http::Response::builder()
                 .status(200)
@@ -710,7 +710,7 @@ pub fn error_response(
 ) -> McpHttpResult<http::Response<GenericBody>> {
     let error_string = serde_json::to_string(&error).unwrap_or_default();
     let body = Full::new(Bytes::from(error_string))
-        .map_err(|err| McpHttpError::HttpError(err.to_string()))
+        .map_err(|never| match never {})
         .boxed();
 
     http::Response::builder()

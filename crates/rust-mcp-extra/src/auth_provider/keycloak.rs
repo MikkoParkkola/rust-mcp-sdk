@@ -203,7 +203,7 @@ impl KeycloakAuthProvider {
         response_str: String,
     ) -> McpHttpResult<http::Response<GenericBody>> {
         let body = Full::new(Bytes::from(response_str))
-            .map_err(|err| McpHttpError::HttpError(err.to_string()))
+            .map_err(|never| match never {})
             .boxed();
         http::Response::builder()
             .status(StatusCode::OK)
@@ -219,7 +219,7 @@ impl KeycloakAuthProvider {
         use http_body_util::BodyExt;
 
         let body = Full::new(Bytes::from(response_str))
-            .map_err(|err| McpHttpError::HttpError(err.to_string()))
+            .map_err(|never| match never {})
             .boxed();
         http::Response::builder()
             .status(StatusCode::OK)
