@@ -261,6 +261,7 @@ where
             max_retries,
             retry_delay,
             read_tx,
+            max_line_length: self.max_line_length,
         };
 
         // Spawn task to handle SSE stream with reconnection
@@ -457,16 +458,6 @@ impl McpDispatch<ServerMessages, ClientMessages, ServerMessage, ClientMessage>
         let sender = self.message_sender.read().await;
         let sender = sender.as_ref().ok_or(SdkError::connection_closed())?;
         sender.send(message, request_timeout).await
-    }
-
-    async fn send_batch(
-        &self,
-        message: Vec<ClientMessage>,
-        request_timeout: Option<Duration>,
-    ) -> TransportResult<Option<Vec<ServerMessage>>> {
-        let sender = self.message_sender.read().await;
-        let sender = sender.as_ref().ok_or(SdkError::connection_closed())?;
-        sender.send_batch(message, request_timeout).await
     }
 
     async fn write_str(&self, payload: &str, skip_store: bool) -> TransportResult<()> {

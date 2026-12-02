@@ -31,7 +31,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ matrix.os }}-rust-${{ hashFiles('Cargo.lock') }}
+          key: ${{ matrix.os }}-rust-1.100.1-${{ hashFiles('Cargo.lock') }}
           restore-keys: ${{ matrix.os }}-rust-
 
       - name: Clear rustup cache (avoid conflict errors)
@@ -43,7 +43,8 @@ jobs:
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: stable
+          # Pinned for reproducibility; bump deliberately alongside MSRV.
+          toolchain: "1.100.1"
           components: rustfmt, clippy
 
       - name: Install cargo-make
@@ -74,7 +75,6 @@ jobs:
         uses: actions-rust-lang/audit@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          ignore: RUSTSEC-2023-0071
         if: matrix.os == 'ubuntu-latest' # Run audit only on Linux
 
       # install nodejs that is required for tests
@@ -112,3 +112,18 @@ jobs:
       - name: Run Doc Tests
         run: cargo make doc-test
         shell: bash # Ensure consistent shell
+
+  msrv:
+    name: MSRV Check (1.89.0)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust Toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.89.0"
+
+      - name: Check MSRV
+        run: cargo check --locked -p rust-mcp-sdk --all-features

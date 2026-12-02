@@ -29,11 +29,11 @@ impl Parse for McpResourceMacroAttributes {
             uri,
             audience,
             uri_template: _,
+            messages: _,
             destructive_hint: _,
             idempotent_hint: _,
             open_world_hint: _,
             read_only_hint: _,
-            execution: _,
         } = GenericMcpMacroAttributes::parse(attributes)?;
 
         let instance = Self {
@@ -115,11 +115,11 @@ impl Parse for McpResourceTemplateMacroAttributes {
             uri_template,
             uri: _,
             size: _,
+            messages: _,
             destructive_hint: _,
             idempotent_hint: _,
             open_world_hint: _,
             read_only_hint: _,
-            execution: _,
         } = GenericMcpMacroAttributes::parse(attributes)?;
 
         let instance = Self {

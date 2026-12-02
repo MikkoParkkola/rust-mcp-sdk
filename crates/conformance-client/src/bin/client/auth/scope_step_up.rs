@@ -10,7 +10,7 @@
 
 use rust_mcp_sdk::auth::{parse_www_authenticate_param, union_scopes};
 use rust_mcp_sdk::error::McpSdkError;
-use rust_mcp_sdk::schema::{CallToolRequestParams, ListToolsResult};
+use rust_mcp_sdk::schema::{CallToolRequestParams, ListToolsResult, RequestMetaObject};
 use rust_mcp_sdk::McpClient;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -32,6 +32,14 @@ pub async fn handle(
     client: Arc<dyn McpClient>,
 ) {
     let challenge_scope = probe_for_challenge(http, server_url, auth_headers, tools_result).await;
+
+    // SEP-2352: re-run discovery before re-authenticating. A 401 can signal
+    // that the protected resource's `authorization_servers` changed (AS
+    // migration); the client MUST discover the new AS and re-register with
+    // it rather than reuse credentials issued by the previous one. Fall back
+    // to the original discovery output if re-discovery fails.
+    let fresh_discovery = super::discovery::resolve(http, server_url, context).await;
+    let discovery = fresh_discovery.as_ref().unwrap_or(discovery);
 
     // SEP-2350: union prior scope ∪ challenged scope.
     let escalated_scope = union_scopes(
@@ -69,8 +77,9 @@ pub async fn handle(
                 .request_tool_call(CallToolRequestParams {
                     name: t.name.clone(),
                     arguments: Some(serde_json::Map::new()),
-                    meta: None,
-                    task: None,
+                    meta: RequestMetaObject::default(),
+                    input_responses: None,
+                    request_state: None,
                 })
                 .await;
         }

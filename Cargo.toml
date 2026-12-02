@@ -12,19 +12,19 @@ members = [
 ]
 
 [workspace.package]
-rust-version = "1.80.0"
+rust-version = "1.89.0"
 
 [workspace.dependencies]
 # Workspace member crates
-rust-mcp-transport = { version = "1.0.0", path = "crates/rust-mcp-transport", default-features = false }
-rust-mcp-sdk = { version = "1.0.1", path = "crates/rust-mcp-sdk", default-features = false }
-rust-mcp-macros = { version = "1.0.0", path = "crates/rust-mcp-macros", default-features = false }
-rust-mcp-extra = { version = "1.0.1", path = "crates/rust-mcp-extra", default-features = false }
-rust-mcp-axum = { version = "1.0.1", path = "crates/rust-mcp-axum" }
-rust-mcp-actix = { version = "1.0.1", path = "crates/rust-mcp-actix" }
+rust-mcp-transport = { version = "2.0.1", path = "crates/rust-mcp-transport", default-features = false }
+rust-mcp-sdk = { version = "2.1.0", path = "crates/rust-mcp-sdk", default-features = false }
+rust-mcp-macros = { version = "2.0.0", path = "crates/rust-mcp-macros", default-features = false }
+rust-mcp-extra = { version = "2.1.0", path = "crates/rust-mcp-extra", default-features = false }
+rust-mcp-axum = { version = "2.0.2", path = "crates/rust-mcp-axum" }
+rust-mcp-actix = { version = "2.0.2", path = "crates/rust-mcp-actix" }
 
 # External crates
-rust-mcp-schema = { version="0.10",  default-features = false }
+rust-mcp-schema = { version = "2.0.0", default-features = false }
 
 futures = { version = "0.3" }
 tokio = { version = "1.4", features = ["full"] }
@@ -45,7 +45,7 @@ base64 = "0.23"
 axum = "0.8"
 rustls = "0.23"
 tokio-rustls = "0.26"
-axum-server = { version = "0.8" }
+axum-server = { version = "0.9" }
 reqwest = { version = "0.12", default-features = false, features = [
     "stream",
     "rustls-tls",
