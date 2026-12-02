@@ -5,7 +5,7 @@
 //! [`super::super::handler::ConformanceClientHandler`] auto-accepts it with
 //! the schema's defaults, and the test framework asserts on what we sent.
 
-use rust_mcp_sdk::schema::CallToolRequestParams;
+use rust_mcp_sdk::schema::{CallToolRequestParams, RequestMetaObject};
 
 use crate::client::transport;
 
@@ -30,8 +30,9 @@ pub async fn run(server_url: &str) {
             .request_tool_call(CallToolRequestParams {
                 name: tool_name,
                 arguments: None,
-                meta: None,
-                task: None,
+                meta: RequestMetaObject::default(),
+                input_responses: None,
+                request_state: None,
             })
             .await
             .expect("Failed to call elicitation tool");

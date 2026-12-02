@@ -1,6 +1,6 @@
 [package]
 name = "rust-mcp-macros"
-version = "1.0.0"
+version = "2.0.0"
 authors = ["Ali Hashemi"]
 categories = ["data-structures", "parser-implementations", "parsing"]
 description = "A procedural macro that derives the MCPToolSchema implementation for structs or enums, generating a tool_input_schema function used with rust_mcp_schema::Tool."
@@ -24,6 +24,8 @@ proc-macro2 = "1.0"
 
 [dev-dependencies]
 rust-mcp-schema = { workspace = true, features=["latest", "schema_utils"] }
+mcp-sdk = { path = "../rust-mcp-sdk", package = "rust-mcp-sdk", default-features = false, features=["client", "server", "macros", "stdio", "streamable-http"] }
+reqwest = { workspace = true, default-features = false, features = ["json", "rustls-tls"] }
 
 [lints]
 workspace = true

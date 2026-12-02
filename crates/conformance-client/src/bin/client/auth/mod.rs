@@ -14,7 +14,7 @@
 //!     `tools/call` returns a 403 `insufficient_scope`, re-authenticate
 //!     with the union of prior + challenged scopes (SEP-2350) and retry.
 
-use rust_mcp_sdk::schema::CallToolRequestParams;
+use rust_mcp_sdk::schema::{CallToolRequestParams, RequestMetaObject};
 
 use crate::client::transport;
 
@@ -53,8 +53,9 @@ pub async fn run(server_url: &str, context: &serde_json::Value) {
             .request_tool_call(CallToolRequestParams {
                 name: list.tools[0].name.clone(),
                 arguments: Some(serde_json::Map::new()),
-                meta: None,
-                task: None,
+                meta: RequestMetaObject::default(),
+                input_responses: None,
+                request_state: None,
             })
             .await
             .map(|_| ())

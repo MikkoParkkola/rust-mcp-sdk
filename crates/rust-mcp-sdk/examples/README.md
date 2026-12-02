@@ -28,13 +28,14 @@ This folder contains a variety of example programs demonstrating how to use the 
         - simple-mcp-client-sse-core 
     - **[Oauth Example](#%EF%B8%8F-mcp-client---oauth-example)**
         - mcp-client-with-oauth
+        - mcp-client-oauth-flow
 
 -----
 
 
 ### ➡️ MCP Server Examples (stdio)
 Basic MCP server implementation using *stdio* transport, featuring two custom tools: `Say Hello` and `Say Goodbye`.
-`hello-world-mcp-server-stdio` and `hello-world-mcp-server-stdio-core` also provides two static resource and a resource template that returns a Pokemon sprite as a blob resource.
+`hello-world-mcp-server-stdio` and `hello-world-mcp-server-stdio-core` also provides two static resources (a plain-text resource and an embedded PNG image resource) and a resource template that returns a Pokemon sprite as a blob resource.
 
 - [quick-start-server-stdio.rs](quick-start-server-stdio.rs)
 - [hello-world-mcp-server-stdio.rs](hello-world-mcp-server-stdio.rs)
@@ -48,7 +49,12 @@ cargo build --example hello-world-mcp-server-stdio # or quick_start_server_stdio
 The compiled binary will be located at `target/debug/examples/`
 
 **Testing:**
-You can use this binary with any MCP-compatible client. For easy testing and inspection, launch it in the [MCP Inspector](https://github.com/modelcontextprotocol/inspector), by selecting `stdio` transport , pointing it to the generated binary and connecting to the server.  
+You can use this binary with any MCP-compatible client. For easy testing and inspection, `cd` to the folder containing the binary and launch it with the [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
+
+```sh
+cd target/debug/examples
+npx -y @modelcontextprotocol/inspector@latest ./hello-world-mcp-server-stdio
+```
 
 Here you can see it in action :
 <img src="../assets/examples/hello-world-mcp-server.gif" alt="hello-world-mcp-server" width="800" />
@@ -77,20 +83,17 @@ Once the server starts, you’ll see the following output in the terminal:
 
 
 For easy testing and inspection, connect to it using [MCP Inspector](https://github.com/modelcontextprotocol/inspector).
-start the inspector by running:
+Start the inspector by running:
 
 ```bash
-npx -y @modelcontextprotocol/inspector@latest
+npx -y @modelcontextprotocol/inspector@latest \
+  --transport http \
+  --server-url http://127.0.0.1:8080/mcp
 ```
 
-That will open the inspector in a browser,
+That will open the inspector in a browser, already connected to the server.
 
-Then , to test the server, visit one of the following URLs based on the desired transport:
-
-* Streamable HTTP:
-  [http://localhost:6274/?transport=streamable-http\&serverUrl=http://localhost:8080/mcp](http://localhost:6274/?transport=streamable-http&serverUrl=http://localhost:8080/mcp)
-* SSE:
-  [http://localhost:6274/?transport=sse\&serverUrl=http://localhost:8080/sse](http://localhost:6274/?transport=sse&serverUrl=http://localhost:8080/sse)
+> 💡 _To test over **SSE** instead, use `--transport sse --server-url http://127.0.0.1:8080/sse`._
 
 Here you can see it in action :
 
@@ -228,10 +231,10 @@ A minimal MCP client example demonstrating **OAuth 2.0 client credentials flow**
 
 It features:
 - Automatic OAuth metadata discovery from the server's well-known endpoint
-- Dynamic Client Registration (DCR) — registers the client if no pre-registered credentials are provided
+- Dynamic Client Registration (DCR) - registers the client if no pre-registered credentials are provided
 - Token exchange via `client_credentials` grant
 - Automatic token refresh before expiry
-- Transport integration — injects `Authorization: Bearer <token>` into request headers
+- Transport integration - injects `Authorization: Bearer <token>` into request headers
 
 **Start the client:**
 
@@ -262,6 +265,34 @@ McpAuthConfig::builder()
 
 ---
 
+- [mcp-client-oauth-flow.rs](mcp-client-oauth-flow.rs)
+
+A minimal MCP client example demonstrating the **high-level OAuth flow helpers** from `rust_mcp_sdk::auth`. It composes the full flow a client needs to talk to a protected MCP server:
+
+- `discover_auth_server` - probe the 401 challenge, run RFC 9728 / RFC 8414 discovery, and select a scope (SEP-835)
+- `acquire_auth_headers` - PKCE authorization-code flow when the AS advertises it, otherwise `client_credentials`
+- Transport integration - injects `Authorization: Bearer <token>` into request headers
+- `escalate_auth_headers` - SEP-2350 scope step-up on a 403 `insufficient_scope`
+
+The only app-specific piece is `resolve_code`, which turns the `/authorize` URL into an authorization code. This example first tries to observe the redirect headlessly, then falls back to asking you to paste the code after approving access in a browser.
+
+**Start the client:**
+
+```bash
+cargo run --example mcp-client-oauth-flow
+```
+
+> 💡 Requires an MCP server with OAuth enabled running at `http://127.0.0.1:3001/mcp`. The PKCE path is exercised when the authorization server advertises the `authorization_code` grant.
+
+Optional environment variables for pre-registered credentials and scope:
+
+```bash
+MCP_CLIENT_ID=my-client-id MCP_CLIENT_SECRET=my-client-secret MCP_SCOPE="mcp tools" \
+  cargo run --example mcp-client-oauth-flow
+```
+
+---
+
 ## Actix-web Examples
 
 Examples for the `rust-mcp-actix` crate (Actix-web HTTP backend) live in a separate location:
@@ -270,8 +301,8 @@ Examples for the `rust-mcp-actix` crate (Actix-web HTTP backend) live in a separ
 crates/rust-mcp-actix/examples/
 ```
 
-- [`hello-world-server.rs`](../../../crates/rust-mcp-actix/examples/hello-world-server.rs) — Minimal Actix MCP server (Streamable HTTP + SSE)
-- [`byo-server.rs`](../../../crates/rust-mcp-actix/examples/byo-server.rs) — Mount MCP on an existing Actix-web app using `mcp_scope()`
+- [`hello-world-server.rs`](../../../crates/rust-mcp-actix/examples/hello-world-server.rs) - Minimal Actix MCP server (Streamable HTTP + SSE)
+- [`byo-server.rs`](../../../crates/rust-mcp-actix/examples/byo-server.rs) - Mount MCP on an existing Actix-web app using `mcp_scope()`
 
 To run them:
 ```bash
@@ -283,8 +314,8 @@ Similarly, Axum BYO-server examples live in:
 ```
 crates/rust-mcp-axum/examples/
 ```
-- [`hello-world-server.rs`](../../../crates/rust-mcp-axum/examples/hello-world-server.rs) — Minimal Axum MCP server
-- [`byo-server.rs`](../../../crates/rust-mcp-axum/examples/byo-server.rs) — Mount MCP on an existing Axum router using `mcp_routes()`
+- [`hello-world-server.rs`](../../../crates/rust-mcp-axum/examples/hello-world-server.rs) - Minimal Axum MCP server
+- [`byo-server.rs`](../../../crates/rust-mcp-axum/examples/byo-server.rs) - Mount MCP on an existing Axum router using `mcp_routes()`
 
 ```bash
 cargo run -p rust-mcp-axum --example hello-world-server

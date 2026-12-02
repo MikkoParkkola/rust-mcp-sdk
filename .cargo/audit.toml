@@ -1,0 +1,9 @@
+[advisories]
+ignore = [
+    # actix-http 3.x needs h2 ^0.3 (http 0.2); patched only in h2 0.4.16+.
+    "RUSTSEC-2026-0258",
+    # test-only: oauth2-test-server pins rsa ^0.9; patched only in rsa 0.10.
+    "RUSTSEC-2023-0071",
+    # actix-web 4.x pins cookie ^0.16; patched only in 0.18.3+. Not exploitable: no PrivateJar/fork().
+    "RUSTSEC-2026-0594",
+]

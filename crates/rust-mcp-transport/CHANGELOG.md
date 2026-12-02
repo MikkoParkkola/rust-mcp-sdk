@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.0.1](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-transport-v2.0.0...rust-mcp-transport-v2.0.1) (2026-11-29)
+
+
+### 🐛 Bug Fixes
+
+* **transport:** Bound SSE framing buffers ([#305](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/305)) ([47cba81](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/47cba81c88bc245fa648c45a1986f580a11c5e97))
+
+## [2.0.0](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-transport-v1.0.1...rust-mcp-transport-v2.0.0) (2026-08-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to MCP 2026-07-28 (stateless) ([#240](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/240))
+
+### 🚀 Features
+
+* Migrate to MCP 2026-07-28 (stateless) ([#240](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/240)) ([809faea](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/809faeae4ea4e636653026133f5836987377ab82))
+
+## [1.0.1](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-transport-v1.0.0...rust-mcp-transport-v1.0.1) (2026-08-26)
+
+
+### 📚 Documentation
+
+* Add versioned Docusaurus site, GitHub Pages deploy & release automation ([#239](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/239)) ([006b7bf](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/006b7bfec21cd41e006ed734505768703343bbb1))
+
 ## [1.0.0](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-transport-v0.9.1...rust-mcp-transport-v1.0.0) (2026-07-25)
 
 

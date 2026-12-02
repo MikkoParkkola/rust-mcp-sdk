@@ -1,5 +1,42 @@
 # Changelog
 
+## [2.1.0](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-extra-v2.0.1...rust-mcp-extra-v2.1.0) (2026-11-29)
+
+
+### 🐛 Bug Fixes
+
+* **auth:** Fail closed when a token has no scope claim ([be55243](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/be55243b6385442c32105373de334119ad074c69))
+
+## [2.0.1](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-extra-v2.0.0...rust-mcp-extra-v2.0.1) (2026-11-28)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** Adapt to Rust 1.100 Infallible lint and pin toolchain ([#298](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/298)) ([340065c](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/340065c8175495c93121981c53c38432b9f9f9af))
+
+## [2.0.0](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-extra-v1.0.2...rust-mcp-extra-v2.0.0) (2026-08-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to MCP 2026-07-28 (stateless) ([#240](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/240))
+
+### 🚀 Features
+
+* Migrate to MCP 2026-07-28 (stateless) ([#240](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/240)) ([809faea](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/809faeae4ea4e636653026133f5836987377ab82))
+
+## [1.0.2](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-extra-v1.0.1...rust-mcp-extra-v1.0.2) (2026-08-26)
+
+
+### 🐛 Bug Fixes
+
+* Generic token verifier introspect ([b05e360](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/b05e360c2975b0da8c0e4dc06e4d8f5031ea2a3b))
+
+
+### 📚 Documentation
+
+* Add versioned Docusaurus site, GitHub Pages deploy & release automation ([#239](https://github.com/rust-mcp-stack/rust-mcp-sdk/issues/239)) ([006b7bf](https://github.com/rust-mcp-stack/rust-mcp-sdk/commit/006b7bfec21cd41e006ed734505768703343bbb1))
+
 ## [1.0.1](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-extra-v1.0.0...rust-mcp-extra-v1.0.1) (2026-07-26)
 
 ## [1.0.0](https://github.com/rust-mcp-stack/rust-mcp-sdk/compare/rust-mcp-extra-v0.3.3...rust-mcp-extra-v1.0.0) (2026-07-25)
