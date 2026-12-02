@@ -1,10 +1,25 @@
 use rust_mcp_macros::{mcp_resource, mcp_resource_template};
 use rust_mcp_sdk::schema::{
-    BlobResourceContents, ReadResourceResult, RpcError, TextResourceContents,
+    BlobResourceContents, ReadResourceResult, ReadResourceResultCacheScope, RpcError,
+    TextResourceContents,
 };
 
 const IMAGE_BASE64: &str =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
+
+#[derive(::serde::Serialize)]
+struct TemplateTestData {
+    id: String,
+    #[serde(rename = "templateTest")]
+    template_test: bool,
+    data: String,
+}
+
+#[derive(::serde::Serialize)]
+struct WatchedData {
+    watched: bool,
+    timestamp: String,
+}
 
 // ---------------
 // 1. test://static-text
@@ -19,7 +34,7 @@ pub struct StaticTextResource;
 
 impl StaticTextResource {
     pub async fn get_resource() -> Result<ReadResourceResult, RpcError> {
-        let uri = Self::resource_uri().to_string();
+        let uri = Self::RESOURCE_URI.to_string();
         Ok(ReadResourceResult {
             contents: vec![TextResourceContents::new(
                 "This is the content of the static text resource.",
@@ -27,7 +42,10 @@ impl StaticTextResource {
             )
             .with_mime_type("text/plain")
             .into()],
+            cache_scope: ReadResourceResultCacheScope::Public,
             meta: None,
+            result_type: "complete".to_string(),
+            ttl_ms: 3_600_000,
         })
     }
 }
@@ -45,12 +63,15 @@ pub struct StaticBinaryResource;
 
 impl StaticBinaryResource {
     pub async fn get_resource() -> Result<ReadResourceResult, RpcError> {
-        let uri = Self::resource_uri().to_string();
+        let uri = Self::RESOURCE_URI.to_string();
         Ok(ReadResourceResult {
             contents: vec![BlobResourceContents::new(IMAGE_BASE64, &uri)
                 .with_mime_type("image/png")
                 .into()],
+            cache_scope: ReadResourceResultCacheScope::Public,
             meta: None,
+            result_type: "complete".to_string(),
+            ttl_ms: 3_600_000,
         })
     }
 }
@@ -77,11 +98,12 @@ impl TemplateDataResource {
             .and_then(|s| s.strip_suffix("/data"))
             .unwrap_or("unknown");
 
-        let content = serde_json::json!({
-            "id": id,
-            "templateTest": true,
-            "data": format!("Data for ID: {}", id)
-        });
+        let content = serde_json::to_string(&TemplateTestData {
+            id: id.to_string(),
+            template_test: true,
+            data: format!("Data for ID: {}", id),
+        })
+        .unwrap_or_default();
 
         Ok(ReadResourceResult {
             contents: vec![
@@ -89,7 +111,10 @@ impl TemplateDataResource {
                     .with_mime_type("application/json")
                     .into(),
             ],
+            cache_scope: ReadResourceResultCacheScope::Public,
             meta: None,
+            result_type: "complete".to_string(),
+            ttl_ms: 3_600_000,
         })
     }
 }
@@ -107,7 +132,7 @@ pub struct EmbeddedTestResource;
 
 impl EmbeddedTestResource {
     pub async fn get_resource() -> Result<ReadResourceResult, RpcError> {
-        let uri = Self::resource_uri().to_string();
+        let uri = Self::RESOURCE_URI.to_string();
         Ok(ReadResourceResult {
             contents: vec![TextResourceContents::new(
                 "This is an embedded resource content.",
@@ -115,7 +140,10 @@ impl EmbeddedTestResource {
             )
             .with_mime_type("text/plain")
             .into()],
+            cache_scope: ReadResourceResultCacheScope::Public,
             meta: None,
+            result_type: "complete".to_string(),
+            ttl_ms: 3_600_000,
         })
     }
 }
@@ -133,15 +161,16 @@ pub struct WatchedResource;
 
 impl WatchedResource {
     pub async fn get_resource() -> Result<ReadResourceResult, RpcError> {
-        let uri = Self::resource_uri().to_string();
+        let uri = Self::RESOURCE_URI.to_string();
         let timestamp = std::time::SystemTime::now()
             .duration_since(std::time::SystemTime::UNIX_EPOCH)
             .map(|d| d.as_secs().to_string())
             .unwrap_or_else(|_| "unknown".into());
-        let content = serde_json::json!({
-            "watched": true,
-            "timestamp": timestamp
-        });
+        let content = serde_json::to_string(&WatchedData {
+            watched: true,
+            timestamp,
+        })
+        .unwrap_or_default();
 
         Ok(ReadResourceResult {
             contents: vec![
@@ -149,7 +178,10 @@ impl WatchedResource {
                     .with_mime_type("application/json")
                     .into(),
             ],
+            cache_scope: ReadResourceResultCacheScope::Private,
             meta: None,
+            result_type: "complete".to_string(),
+            ttl_ms: 0,
         })
     }
 }

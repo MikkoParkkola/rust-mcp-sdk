@@ -27,8 +27,7 @@ pub(super) fn build_auth_client(
 ) -> Result<McpAuthClient, String> {
     let mut builder = McpAuthConfig::builder()
         .server_url(discovery.auth_server_url())
-        .resource(server_url)
-        .metadata(discovery.server_info.authorization_server_metadata.clone())
+        .resource(resource_for(discovery, server_url))
         .redirect_uri(REDIRECT_URI)
         .client_metadata_url(CIMD_URL);
 
@@ -44,6 +43,17 @@ pub(super) fn build_auth_client(
     }
 
     builder.build().map_err(|e| format!("{e}"))
+}
+
+/// Prefer the resource identifier published in the PRM, fall back to the MCP
+/// server URL when the server has no PRM.
+fn resource_for(discovery: &Discovery, server_url: &str) -> String {
+    discovery
+        .server_info
+        .resource_metadata
+        .as_ref()
+        .map(|prm| prm.resource_identifier())
+        .unwrap_or_else(|| server_url.to_string())
 }
 
 /// Acquire a bearer-token header map for the initial connection. Returns
@@ -88,9 +98,21 @@ pub(super) async fn authorization_code_flow(
         }
     };
 
-    let code = follow_authorize_redirect(http, &auth_url).await;
+    let redirect = follow_authorize_redirect(http, &auth_url).await;
+
+    // RFC 9207 / SEP-2468 — validate the redirect's `iss` parameter against the
+    // recorded issuer BEFORE exchanging the code. On mismatch (or a missing
+    // required `iss`) the client must abort the flow without a token request.
+    if let Err(e) = auth_client
+        .validate_authorization_response_iss(redirect.iss.as_deref())
+        .await
+    {
+        eprintln!("Authorization response iss validation failed: {e}");
+        return None;
+    }
+
     match auth_client
-        .complete_authorization_code_flow(code, pkce.code_verifier.clone())
+        .complete_authorization_code_flow(redirect.code, pkce.code_verifier.clone())
         .await
     {
         Ok(t) => Some(bearer_headers(&t.access_token)),
@@ -112,27 +134,55 @@ async fn client_credentials_flow(auth_client: &McpAuthClient) -> Option<HashMap<
     }
 }
 
+/// Authorization-response parameters captured from the `/authorize` redirect.
+struct AuthorizeRedirect {
+    code: String,
+    iss: Option<String>,
+}
+
 /// Follow a `/authorize` redirect (the test fixture redirects directly to
-/// `redirect_uri?code=...&state=...`) and return the captured `code`. If
-/// the redirect can't be observed for any reason, falls back to the
-/// well-known fixture code "test-auth-code".
-async fn follow_authorize_redirect(http: &reqwest::Client, auth_url: &str) -> String {
-    http.get(auth_url)
-        .send()
-        .await
-        .ok()
-        .and_then(|r| {
-            r.headers()
-                .get("location")
-                .and_then(|v| v.to_str().ok())
-                .and_then(|loc| reqwest::Url::parse(loc).ok())
-                .and_then(|u| {
-                    u.query_pairs()
-                        .find(|(k, _)| k == "code")
-                        .map(|(_, v)| v.to_string())
-                })
-        })
-        .unwrap_or_else(|| "test-auth-code".to_string())
+/// `redirect_uri?code=...&state=...`) and return the captured parameters.
+///
+/// The request MUST NOT follow the redirect: `redirect_uri` is not a live
+/// listener, so the authorization response parameters (`code`, `iss`,
+/// `state`) are read from the 302 `Location` header. If the redirect can't
+/// be observed for any reason, falls back to the well-known fixture code
+/// "test-auth-code".
+async fn follow_authorize_redirect(http: &reqwest::Client, auth_url: &str) -> AuthorizeRedirect {
+    // Dedicated client that does not follow redirects, so the authorization
+    // response is observed at the 302 rather than after a failed connection
+    // to the (non-existent) redirect target.
+    let no_redirect = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap_or_else(|_| http.clone());
+
+    let params = no_redirect.get(auth_url).send().await.ok().and_then(|r| {
+        r.headers()
+            .get("location")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|loc| reqwest::Url::parse(loc).ok())
+            .map(|u| {
+                let mut code = None;
+                let mut iss = None;
+                for (k, v) in u.query_pairs() {
+                    match k.as_ref() {
+                        "code" => code = Some(v.to_string()),
+                        "iss" => iss = Some(v.to_string()),
+                        _ => {}
+                    }
+                }
+                (code, iss)
+            })
+    });
+
+    match params {
+        Some((Some(code), iss)) => AuthorizeRedirect { code, iss },
+        _ => AuthorizeRedirect {
+            code: "test-auth-code".to_string(),
+            iss: None,
+        },
+    }
 }
 
 /// Build the standard `{ "Authorization": "Bearer <token>" }` header map.
@@ -143,4 +193,51 @@ pub(super) fn bearer_headers(access_token: &str) -> HashMap<String, String> {
         format!("Bearer {}", access_token),
     );
     h
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rust_mcp_sdk::auth::{
+        AuthorizationServerMetadata, OauthProtectedResourceMetadata, OauthServerInfo,
+    };
+
+    fn discovery(prm: Option<OauthProtectedResourceMetadata>) -> Discovery {
+        Discovery {
+            server_info: OauthServerInfo {
+                authorization_server_url: "https://as.example".to_string(),
+                authorization_server_metadata: AuthorizationServerMetadata::new(
+                    "https://as.example",
+                    "https://as.example/authorize",
+                    "https://as.example/token",
+                )
+                .unwrap(),
+                resource_metadata: prm,
+            },
+            selected_scope: None,
+            supports_auth_code: false,
+        }
+    }
+
+    #[test]
+    fn resource_uses_prm_identifier() {
+        let prm = OauthProtectedResourceMetadata::new(
+            "https://example.com",
+            vec!["https://as.example"],
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            resource_for(&discovery(Some(prm)), "https://example.com/mcp"),
+            "https://example.com"
+        );
+    }
+
+    #[test]
+    fn resource_falls_back_to_server_url() {
+        assert_eq!(
+            resource_for(&discovery(None), "https://example.com/mcp"),
+            "https://example.com/mcp"
+        );
+    }
 }

@@ -1,7 +1,8 @@
 //! `tools_call` scenario — list the server's tools, pick a non-error one,
 //! and invoke it. Used to verify request/response plumbing end-to-end.
 
-use rust_mcp_sdk::schema::CallToolRequestParams;
+use rust_mcp_sdk::schema::{CallToolRequestParams, RequestMetaObject};
+use serde_json::json;
 
 use crate::client::transport;
 
@@ -16,20 +17,21 @@ pub async fn run(server_url: &str) {
         .expect("Failed to list tools");
     assert!(!tools.tools.is_empty(), "Tool list should not be empty");
 
-    // Skip tools whose name suggests they intentionally error.
-    let tool_name = tools
-        .tools
-        .iter()
-        .find(|t| !t.name.contains("error"))
-        .map(|t| t.name.clone())
-        .unwrap_or_else(|| tools.tools[0].name.clone());
+    // The `tools_call` scenario server exposes a single `add_numbers` tool
+    // that the conformance harness validates with numeric `a`/`b` arguments.
+    let arguments = serde_json::Map::new();
+    let arguments = json!({ "a": 1, "b": 2 })
+        .as_object()
+        .cloned()
+        .unwrap_or(arguments);
 
     let result = client
         .request_tool_call(CallToolRequestParams {
-            name: tool_name,
-            arguments: Some(serde_json::Map::new()),
-            meta: None,
-            task: None,
+            name: "add_numbers".into(),
+            arguments: Some(arguments),
+            meta: RequestMetaObject::default(),
+            input_responses: None,
+            request_state: None,
         })
         .await
         .expect("Failed to call tool");

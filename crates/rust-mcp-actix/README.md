@@ -2,6 +2,7 @@
 
 [![crates.io](https://img.shields.io/crates/v/rust-mcp-actix?style=for-the-badge&logo=rust&color=FE965D)](https://crates.io/crates/rust-mcp-actix)
 [![docs.rs](https://img.shields.io/badge/docs.rs-rust_mcp_actix-0ECDAB?style=for-the-badge&logo=docs.rs)](https://docs.rs/rust-mcp-actix)
+[![guides](https://img.shields.io/badge/docs-guides_&_tutorials-0286BA?style=for-the-badge)](https://rust-mcp-stack.github.io/rust-mcp-sdk/)
 
 Actix-web HTTP server integration for [rust-mcp-sdk](https://github.com/rust-mcp-stack/rust-mcp-sdk).
 
@@ -206,7 +207,7 @@ server.start().await?;
 <!-- x-release-please-start-version -->
 ```toml
 # With TLS/SSL
-rust-mcp-actix = { version = "1.0.1", features = ["ssl"] }
+rust-mcp-actix = { version = "2.0.2", features = ["ssl"] }
 ```
 <!-- x-release-please-end -->
 

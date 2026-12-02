@@ -11,7 +11,7 @@
 //! from the resumed standalone stream. The rust-mcp-sdk transport handles
 //! this transparently — this scenario merely exercises the flow.
 
-use rust_mcp_sdk::schema::CallToolRequestParams;
+use rust_mcp_sdk::schema::{CallToolRequestParams, RequestMetaObject};
 use std::time::Duration;
 
 use crate::client::transport;
@@ -28,8 +28,9 @@ pub async fn run(server_url: &str) {
                 .request_tool_call(CallToolRequestParams {
                     name: tool.name.clone(),
                     arguments: Some(serde_json::Map::new()),
-                    meta: None,
-                    task: None,
+                    meta: RequestMetaObject::default(),
+                    input_responses: None,
+                    request_state: None,
                 })
                 .await;
         }
