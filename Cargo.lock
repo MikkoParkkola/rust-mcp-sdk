@@ -558,7 +558,7 @@ dependencies = [
 
 [[package]]
 name = "conformance-client"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "async-trait",
  "reqwest",
@@ -571,7 +571,7 @@ dependencies = [
 
 [[package]]
 name = "conformance-server"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "async-trait",
  "axum",
@@ -2326,7 +2326,7 @@ dependencies = [
 
 [[package]]
 name = "rust-mcp-actix"
-version = "2.0.2"
+version = "3.0.0"
 dependencies = [
  "actix-http",
  "actix-rt",
@@ -2348,7 +2348,7 @@ dependencies = [
 
 [[package]]
 name = "rust-mcp-axum"
-version = "2.0.2"
+version = "3.0.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -2396,7 +2396,7 @@ dependencies = [
 
 [[package]]
 name = "rust-mcp-macros"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2455,7 +2455,7 @@ dependencies = [
 
 [[package]]
 name = "rust-mcp-transport"
-version = "2.0.1"
+version = "3.0.0"
 dependencies = [
  "async-trait",
  "bytes",
